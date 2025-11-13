@@ -1,7 +1,7 @@
 //import { getAllProducts } from "./services/getData.js";
 // cart.js — Carrinho compartilhado entre páginas (persistência + UI)
 (function () {
-  const CART_KEY = 'vovolulu_cart_v1';
+  const CART_KEY = 'vovoVivi_cart_v1';
 
   // Estado em memória
   let cart = [];
@@ -112,7 +112,7 @@
           </div>`;
       } else {
         cartItemsContainer.innerHTML = '';
-        const prod = getAllProducts();
+        /* removed stale getAllProducts() call to prevent errors */
         cart.forEach((item, index) => {
           const itemTotal = item.price * item.quantity;
           subtotal += itemTotal;
@@ -272,7 +272,7 @@
         orderDetails.innerHTML = orderSummary;
 
         // WhatsApp message
-        let whatsappMessage = `Olá Vovó Lulu! Gostaria de fazer um pedido:\n\n` +
+        let whatsappMessage = `Olá Vovó Vivi! Gostaria de fazer um pedido:\n\n` +
           `*Nome:* ${name}\n` +
           `*Telefone:* ${phone}\n` +
           `*Endereço:* ${address}\n` +
@@ -323,3 +323,36 @@
     bindUI();
   });
 })();
+
+
+// ===== Responsive modal UX: click outside & ESC to close (idempotent) =====
+(function(){
+  function closeModalById(id){
+    const el = document.getElementById(id);
+    if (el && !el.classList.contains('hidden')) {
+      el.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+  }
+  ['checkout-modal', 'confirmation-modal'].forEach(id => {
+    const overlay = document.getElementById(id);
+    if (overlay && !overlay.__outsideClickBound) {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeModalById(id);
+        }
+      });
+      overlay.__outsideClickBound = true;
+    }
+  });
+  if (!document.__escCloseBound) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModalById('checkout-modal');
+        closeModalById('confirmation-modal');
+      }
+    });
+    document.__escCloseBound = true;
+  }
+})();
+
